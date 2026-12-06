@@ -1,0 +1,23 @@
+name: Orchestrate Target Repo
+on:
+  workflow_dispatch:
+    inputs:
+      target_repo:
+        description: 'Repo target (format: mawwardhana-fhk/nama-repo)'
+        required: true
+      task_type:
+        description: 'Jenis tugas (compress-context / run-test)'
+        default: 'compress-context'
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Kirim Perintah ke Repo Target
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.ORCHESTRATOR_PAT }}
+          repository: ${{ github.event.inputs.target_repo }}
+          event-type: claude-skill-request
+          client-payload: '{"task": "${{ github.event.inputs.task_type }}", "hub_repo": "${{ github.repository }}"}'
